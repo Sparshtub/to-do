@@ -1,0 +1,161 @@
+---
+// src/components/ReservationCard.astro
+---
+
+<div class="w-full bg-canvas border border-hairline rounded-md p-6 shadow-airbnb sticky top-24 transition-all duration-300" id="editor-card">
+  <!-- Header: Title / Form State -->
+  <div class="flex justify-between items-baseline mb-6">
+    <div>
+      <span class="text-2xl font-bold tracking-tight text-ink" id="editor-title-text">Create Task</span>
+      <span class="text-sm text-muted font-normal ml-1" id="editor-subtitle-text">new checklist item</span>
+    </div>
+    <div class="text-xs font-semibold text-primary" id="editor-edit-mode-indicator" style="display: none;">
+      Editing Mode
+    </div>
+  </div>
+
+  <!-- Form Fields -->
+  <form id="editor-form" class="flex flex-col gap-4">
+    <!-- Hidden ID field for edit state -->
+    <input type="hidden" id="editor-task-id" value="" />
+
+    <!-- Form Group: Title -->
+    <div class="flex flex-col border border-hairline rounded-sm px-3 py-2 bg-canvas focus-within:border-2 focus-within:border-ink focus-within:py-[7px] focus-within:px-[11px] transition-all">
+      <label for="editor-task-title" class="text-[10px] font-bold text-ink uppercase tracking-wider select-none">Task Title</label>
+      <input 
+        type="text" 
+        id="editor-task-title" 
+        placeholder="What needs to be done?" 
+        class="bg-transparent border-none outline-none text-sm text-ink placeholder-muted font-medium w-full mt-0.5 focus:ring-0 p-0"
+        required
+      />
+    </div>
+
+    <!-- Form Group: Description -->
+    <div class="flex flex-col border border-hairline rounded-sm px-3 py-2 bg-canvas focus-within:border-2 focus-within:border-ink focus-within:py-[7px] focus-within:px-[11px] transition-all">
+      <label for="editor-task-description" class="text-[10px] font-bold text-ink uppercase tracking-wider select-none">Description</label>
+      <textarea 
+        id="editor-task-description" 
+        placeholder="Add details, notes, or subtasks..." 
+        rows="3" 
+        class="bg-transparent border-none outline-none text-sm text-ink placeholder-muted font-medium w-full mt-0.5 resize-none focus:ring-0 p-0"
+      ></textarea>
+    </div>
+
+    <!-- Form Group: Check-in / Check-out Dates Grid -->
+    <div class="grid grid-cols-2 border border-hairline rounded-sm bg-canvas overflow-hidden">
+      <!-- Start Date (Check-in) -->
+      <div class="flex flex-col px-3 py-2 border-r border-hairline focus-within:bg-surface-soft">
+        <label for="editor-task-start-date" class="text-[10px] font-bold text-ink uppercase tracking-wider select-none">Start Date</label>
+        <input 
+          type="date" 
+          id="editor-task-start-date" 
+          class="bg-transparent border-none outline-none text-xs text-ink font-medium mt-0.5 focus:ring-0 p-0 cursor-pointer"
+          required
+        />
+      </div>
+
+      <!-- Due Date (Check-out) -->
+      <div class="flex flex-col px-3 py-2 focus-within:bg-surface-soft">
+        <label for="editor-task-due-date" class="text-[10px] font-bold text-ink uppercase tracking-wider select-none">Due Date</label>
+        <input 
+          type="date" 
+          id="editor-task-due-date" 
+          class="bg-transparent border-none outline-none text-xs text-ink font-medium mt-0.5 focus:ring-0 p-0 cursor-pointer"
+          required
+        />
+      </div>
+    </div>
+
+    <!-- Form Group: Category -->
+    <div class="flex flex-col border border-hairline rounded-sm px-3 py-2 bg-canvas focus-within:border-2 focus-within:border-ink focus-within:py-[7px] focus-within:px-[11px] transition-all">
+      <label for="editor-task-category" class="text-[10px] font-bold text-ink uppercase tracking-wider select-none">Category</label>
+      <select 
+        id="editor-task-category" 
+        class="bg-transparent border-none outline-none text-sm text-ink font-medium w-full mt-0.5 cursor-pointer focus:ring-0 p-0 appearance-none"
+      >
+        <option value="work">Work</option>
+        <option value="personal">Personal</option>
+        <option value="travel">Travel</option>
+        <option value="shopping">Shopping</option>
+        <option value="health">Health</option>
+        <option value="finance">Finance</option>
+      </select>
+    </div>
+
+    <!-- Form Group: Priority Button Segments -->
+    <div class="flex flex-col gap-1.5">
+      <span class="text-[10px] font-bold text-ink uppercase tracking-wider select-none">Priority</span>
+      <div class="grid grid-cols-3 border border-hairline rounded-sm overflow-hidden text-center bg-canvas">
+        <button 
+          type="button" 
+          class="priority-select-btn py-2 text-xs font-semibold border-r border-hairline hover:bg-surface-soft transition-colors text-muted cursor-pointer"
+          data-priority="low"
+        >
+          Low
+        </button>
+        <button 
+          type="button" 
+          class="priority-select-btn py-2 text-xs font-semibold border-r border-hairline hover:bg-surface-soft transition-colors text-muted cursor-pointer"
+          data-priority="medium"
+        >
+          Medium
+        </button>
+        <button 
+          type="button" 
+          class="priority-select-btn py-2 text-xs font-semibold hover:bg-surface-soft transition-colors text-muted cursor-pointer"
+          data-priority="high"
+        >
+          High
+        </button>
+      </div>
+      <input type="hidden" id="editor-task-priority" value="medium" />
+    </div>
+
+    <!-- Submit CTA Button (Rausch color) -->
+    <button 
+      type="submit" 
+      class="w-full bg-primary hover:bg-primary-active text-on-primary text-base font-bold py-3.5 px-4 rounded-sm transition-all duration-200 shadow-sm cursor-pointer mt-2 flex items-center justify-center gap-2 focus:outline-none"
+      id="editor-submit-btn"
+    >
+      <span id="editor-submit-btn-text">Create Task</span>
+    </button>
+  </form>
+
+  <!-- Playful Cost/Breakdown details like Airbnb fees -->
+  <div class="w-full mt-6 border-t border-hairline pt-4 flex flex-col gap-3 text-sm text-body select-none">
+    <div class="text-xs text-muted text-center italic">
+      "You won't be charged yet"
+    </div>
+
+    <div class="flex justify-between items-center">
+      <span class="underline cursor-help" title="Based on difficulty level">Effort fee</span>
+      <span id="fee-effort">$0</span>
+    </div>
+
+    <div class="flex justify-between items-center">
+      <span class="underline cursor-help" title="Urgent tasks incur a stress markup">Stress premium</span>
+      <span id="fee-stress">$0</span>
+    </div>
+
+    <div class="flex justify-between items-center">
+      <span class="underline cursor-help" title="Clean workspace cleaning cost">Workspace setup</span>
+      <span>Free</span>
+    </div>
+
+    <div class="flex justify-between items-center border-t border-hairline-soft pt-3 font-bold text-ink text-base">
+      <span>Total Commitment</span>
+      <span id="fee-total">0 units</span>
+    </div>
+  </div>
+
+  <!-- Cancel / Reset Edit button (if editing) -->
+  <button 
+    type="button"
+    class="w-full mt-4 text-xs font-bold text-muted hover:underline text-center cursor-pointer focus:outline-none"
+    id="editor-cancel-btn"
+    style="display: none;"
+  >
+    Cancel Edit & Create New
+  </button>
+</div>
