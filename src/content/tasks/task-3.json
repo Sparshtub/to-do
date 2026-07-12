@@ -1,0 +1,11 @@
+{
+  "id": "mock-3",
+  "title": "Weekly grocery run",
+  "description": "Get avocados, organic tomatoes, sourdough bread, whole milk, and cold brew coffee.",
+  "startDate": "2026-07-12",
+  "dueDate": "2026-07-14",
+  "category": "shopping",
+  "priority": "medium",
+  "completed": false,
+  "starred": false
+}

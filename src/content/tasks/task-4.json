@@ -1,0 +1,11 @@
+{
+  "id": "mock-4",
+  "title": "Yoga session at the beach",
+  "description": "Vinyasa yoga practice at sunrise. Remember to bring the travel mat.",
+  "startDate": "2026-07-11",
+  "dueDate": "2026-07-14",
+  "category": "health",
+  "priority": "low",
+  "completed": true,
+  "starred": false
+}

@@ -1,0 +1,11 @@
+{
+  "id": "mock-2",
+  "title": "Book flights to Tokyo",
+  "description": "Look for direct flights from LAX to Haneda. Keep an eye on price fluctuations.",
+  "startDate": "2026-07-12",
+  "dueDate": "2026-07-20",
+  "category": "travel",
+  "priority": "high",
+  "completed": false,
+  "starred": true
+}

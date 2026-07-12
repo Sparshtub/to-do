@@ -1,0 +1,11 @@
+{
+  "id": "mock-1",
+  "title": "Design the Tasknest Logo",
+  "description": "Work on creating a brand identity combining the Airbnb heart/house glyph and a tick mark.",
+  "startDate": "2026-07-10",
+  "dueDate": "2026-07-13",
+  "category": "work",
+  "priority": "high",
+  "completed": true,
+  "starred": true
+}
