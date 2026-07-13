@@ -22,6 +22,10 @@ export default function ReservationCard() {
   const [category, setCategory] = useState<'work' | 'personal' | 'travel' | 'shopping' | 'health' | 'finance'>('work');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
 
+  // Checklist / Subtasks local form states
+  const [subtasks, setSubtasks] = useState<Array<{ id: string; title: string; completed: boolean }>>([]);
+  const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
+
   // Reset form to defaults
   const getTodayStr = () => new Date().toISOString().split('T')[0];
   const getTomorrowStr = () => {
@@ -37,6 +41,8 @@ export default function ReservationCard() {
     setDueDate(getTomorrowStr());
     setCategory('work');
     setPriority('medium');
+    setSubtasks([]);
+    setNewSubtaskTitle('');
   };
 
   // Sync editing task to form states
@@ -48,6 +54,8 @@ export default function ReservationCard() {
       setDueDate(editingTask.dueDate);
       setCategory(editingTask.category);
       setPriority(editingTask.priority);
+      setSubtasks(editingTask.subtasks || []);
+      setNewSubtaskTitle('');
       // Open bottom sheet if triggered on mobile
       setIsBottomSheetOpen(true);
     } else {
@@ -104,7 +112,8 @@ export default function ReservationCard() {
         startDate,
         dueDate,
         category,
-        priority
+        priority,
+        subtasks
       });
     } else {
       addTask({
@@ -113,7 +122,8 @@ export default function ReservationCard() {
         startDate,
         dueDate,
         category,
-        priority
+        priority,
+        subtasks
       });
     }
 
@@ -128,6 +138,22 @@ export default function ReservationCard() {
       resetForm();
     }
     setIsBottomSheetOpen(false);
+  };
+
+  const handleAddSubtask = (e: React.MouseEvent | React.KeyboardEvent) => {
+    e.preventDefault();
+    if (!newSubtaskTitle.trim()) return;
+    const newSub = {
+      id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      title: newSubtaskTitle.trim(),
+      completed: false,
+    };
+    setSubtasks([...subtasks, newSub]);
+    setNewSubtaskTitle('');
+  };
+
+  const handleRemoveSubtask = (id: string) => {
+    setSubtasks(subtasks.filter(sub => sub.id !== id));
   };
 
   const handleExport = () => {
@@ -288,6 +314,56 @@ export default function ReservationCard() {
             }`}
           >
             High
+          </button>
+        </div>
+      </div>
+
+      {/* Checklist section */}
+      <div className="flex flex-col gap-2 border border-hairline rounded-sm p-3 bg-canvas">
+        <span className="text-[10px] font-bold text-ink uppercase tracking-wider select-none">Checklist</span>
+        
+        {/* Subtask list inside form */}
+        {subtasks.length > 0 && (
+          <div className="flex flex-col gap-2 max-h-40 overflow-y-auto mb-2">
+            {subtasks.map((sub) => (
+              <div key={sub.id} className="flex items-center justify-between gap-2 text-xs font-semibold text-ink bg-surface-soft border border-hairline-soft px-2 py-1.5 rounded-sm">
+                <span className="truncate pr-1">{sub.title}</span>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveSubtask(sub.id)}
+                  className="text-muted hover:text-primary cursor-pointer focus-visible:outline-none"
+                  aria-label="Remove checklist item"
+                >
+                  <svg width="12" height="12" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3.5">
+                    <path d="M6 6l20 20M26 6L6 26" />
+                  </svg>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Input box to add subtask */}
+        <div className="flex gap-2">
+          <input
+            type="text"
+            placeholder="Add subtask item..."
+            value={newSubtaskTitle}
+            onChange={(e) => setNewSubtaskTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleAddSubtask(e);
+              }
+            }}
+            className="flex-1 bg-transparent border border-hairline rounded-sm px-2.5 py-1.5 text-xs text-ink placeholder-muted font-medium outline-none focus:border-ink focus:ring-0"
+          />
+          <button
+            type="button"
+            onClick={handleAddSubtask}
+            className="px-3 py-1.5 bg-ink text-on-dark text-xs font-bold rounded-sm hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center shrink-0 focus-visible:outline-none"
+          >
+            Add
           </button>
         </div>
       </div>

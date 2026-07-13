@@ -1,5 +1,11 @@
 import { atom, computed } from 'nanostores';
 
+export interface Subtask {
+  id: string;
+  title: string;
+  completed: boolean;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -10,6 +16,7 @@ export interface Task {
   priority: 'low' | 'medium' | 'high';
   completed: boolean;
   starred: boolean;
+  subtasks?: Subtask[];
 }
 
 export interface Filters {
@@ -111,6 +118,27 @@ export function updateTask(id: string, updatedFields: Partial<Omit<Task, 'id'>>)
   }
 }
 
+export function toggleSubtask(taskId: string, subtaskId: string) {
+  const current = $tasks.get();
+  const index = current.findIndex(t => t.id === taskId);
+  if (index !== -1) {
+    const task = current[index];
+    if (task.subtasks) {
+      const subtasks = task.subtasks.map(sub => 
+        sub.id === subtaskId ? { ...sub, completed: !sub.completed } : sub
+      );
+      const updated = [...current];
+      updated[index] = { ...task, subtasks };
+      $tasks.set(updated);
+      
+      const targetSub = subtasks.find(s => s.id === subtaskId);
+      if (targetSub) {
+        addToast(targetSub.completed ? 'Subtask completed!' : 'Subtask marked incomplete', 'success');
+      }
+    }
+  }
+}
+
 export function deleteTask(id: string) {
   const task = $tasks.get().find(t => t.id === id);
   $tasks.set($tasks.get().filter(t => t.id !== id));
@@ -119,6 +147,20 @@ export function deleteTask(id: string) {
   const editing = $editingTask.get();
   if (editing && editing.id === id) {
     $editingTask.set(null);
+  }
+}
+
+export function reorderTasks(activeId: string, overId: string) {
+  const current = $tasks.get();
+  const activeIndex = current.findIndex(t => t.id === activeId);
+  const overIndex = current.findIndex(t => t.id === overId);
+  
+  if (activeIndex !== -1 && overIndex !== -1 && activeIndex !== overIndex) {
+    const updated = [...current];
+    const [removed] = updated.splice(activeIndex, 1);
+    updated.splice(overIndex, 0, removed);
+    $tasks.set(updated);
+    addToast('Tasks reordered successfully', 'success');
   }
 }
 

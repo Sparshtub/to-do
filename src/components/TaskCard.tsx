@@ -1,4 +1,4 @@
-import { type Task } from '../store/tasksStore';
+import { type Task, toggleSubtask } from '../store/tasksStore';
 import { categories } from '../data/categories';
 
 export interface TaskCardProps {
@@ -71,6 +71,22 @@ export default function TaskCard({
           {cardIcon}
         </div>
         
+        {/* Grab Handle UI (indicates to user they can drag cards in the list grid) */}
+        <div 
+          className="absolute top-3 left-1/2 -translate-x-1/2 bg-canvas/90 hover:bg-canvas text-muted hover:text-ink w-8 h-8 rounded-full shadow-airbnb border border-hairline-soft flex items-center justify-center cursor-grab active:cursor-grabbing transition-all opacity-0 group-hover:opacity-100 focus-within:opacity-100 duration-200"
+          title="Drag card to reorder"
+          aria-hidden="true"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <circle cx="9" cy="5" r="1.5" />
+            <circle cx="9" cy="12" r="1.5" />
+            <circle cx="9" cy="19" r="1.5" />
+            <circle cx="15" cy="5" r="1.5" />
+            <circle cx="15" cy="12" r="1.5" />
+            <circle cx="15" cy="19" r="1.5" />
+          </svg>
+        </div>
+        
         {/* Floating Priority Badge */}
         <div className="absolute top-3 left-3 bg-canvas text-ink text-[11px] font-bold px-2.5 py-1 rounded-full shadow-airbnb border border-hairline-soft flex items-center gap-1.5 select-none">
           <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} aria-hidden="true"></span>
@@ -140,6 +156,60 @@ export default function TaskCard({
         <p className="text-sm text-body line-clamp-2 mt-2 leading-relaxed flex-1">
           {task.description || 'No description provided.'}
         </p>
+
+        {/* Subtask Checklist */}
+        {task.subtasks && task.subtasks.length > 0 && (() => {
+          const completedCount = task.subtasks.filter(s => s.completed).length;
+          const totalCount = task.subtasks.length;
+          const percent = Math.round((completedCount / totalCount) * 100);
+          
+          return (
+            <div className="mt-4 border-t border-hairline-soft pt-3 flex flex-col gap-2 select-none">
+              <div className="flex items-center justify-between text-xs font-bold text-muted uppercase tracking-wider">
+                <span>Checklist</span>
+                <span>{completedCount}/{totalCount}</span>
+              </div>
+              
+              {/* Progress track */}
+              <div className="w-full h-1.5 bg-surface-soft rounded-full overflow-hidden mt-0.5">
+                <div 
+                  className="h-full bg-emerald-500 transition-all duration-300 rounded-full" 
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+
+              {/* Checklist items list */}
+              <div className="flex flex-col gap-1.5 mt-1.5 max-h-40 overflow-y-auto pr-1">
+                {task.subtasks.map(sub => (
+                  <button
+                    key={sub.id}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      toggleSubtask(task.id, sub.id);
+                    }}
+                    className="flex items-center gap-2 text-xs text-body hover:text-ink text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink rounded-xs p-0.5"
+                    role="checkbox"
+                    aria-checked={sub.completed}
+                    aria-label={`Mark subtask "${sub.title}" as ${sub.completed ? 'incomplete' : 'complete'}`}
+                  >
+                    <span className={`w-4 h-4 rounded-xs border flex items-center justify-center shrink-0 transition-all duration-200 ${
+                      sub.completed 
+                        ? 'bg-emerald-500 border-emerald-500' 
+                        : 'border-hairline hover:border-emerald-500'
+                    }`}>
+                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={`transition-opacity ${sub.completed ? 'opacity-100' : 'opacity-0'}`}>
+                        <polyline points="2.5 6.5 4.7 8.7 9.5 3.5"/>
+                      </svg>
+                    </span>
+                    <span className={`leading-tight transition-all ${sub.completed ? 'line-through text-muted-soft' : ''}`}>
+                      {sub.title}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Meta Row: Date & Category */}
         <div className="mt-4 pt-3 border-t border-hairline-soft flex items-center justify-between text-xs font-semibold text-muted">
