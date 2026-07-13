@@ -28,12 +28,39 @@ export const $filters = atom<Filters>({
   searchQuery: '',
 });
 export const $editingTask = atom<Task | null>(null);
+export const $isPaletteOpen = atom<boolean>(false);
+
+export interface Toast {
+  id: string;
+  message: string;
+  type: 'success' | 'error' | 'info';
+}
+export const $toasts = atom<Toast[]>([]);
 
 // Sync changes to localStorage in the client browser
 if (typeof window !== 'undefined') {
   $tasks.listen((tasks) => {
     localStorage.setItem('tasknest_tasks', JSON.stringify(tasks));
   });
+}
+
+// Toast Actions
+export function addToast(message: string, type: 'success' | 'error' | 'info' = 'success') {
+  const id = 'toast-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+  const newToast: Toast = { id, message, type };
+  $toasts.set([...$toasts.get(), newToast]);
+  setTimeout(() => {
+    removeToast(id);
+  }, 3000);
+}
+
+export function removeToast(id: string) {
+  $toasts.set($toasts.get().filter(t => t.id !== id));
+}
+
+// Command Palette Actions
+export function setPaletteOpen(open: boolean) {
+  $isPaletteOpen.set(open);
 }
 
 // Actions
@@ -65,6 +92,7 @@ export function addTask(taskData: Omit<Task, 'id' | 'completed' | 'starred'>) {
     starred: false,
   };
   $tasks.set([...$tasks.get(), newTask]);
+  addToast('Task created successfully!', 'success');
 }
 
 export function updateTask(id: string, updatedFields: Partial<Omit<Task, 'id'>>) {
@@ -74,6 +102,7 @@ export function updateTask(id: string, updatedFields: Partial<Omit<Task, 'id'>>)
     const updated = [...current];
     updated[index] = { ...updated[index], ...updatedFields } as Task;
     $tasks.set(updated);
+    addToast('Task updated successfully!', 'success');
   }
   // Reset edit task indicator
   const editing = $editingTask.get();
@@ -83,7 +112,10 @@ export function updateTask(id: string, updatedFields: Partial<Omit<Task, 'id'>>)
 }
 
 export function deleteTask(id: string) {
+  const task = $tasks.get().find(t => t.id === id);
   $tasks.set($tasks.get().filter(t => t.id !== id));
+  addToast(`Deleted task "${task?.title || 'item'}"`, 'info');
+  
   const editing = $editingTask.get();
   if (editing && editing.id === id) {
     $editingTask.set(null);
@@ -95,8 +127,10 @@ export function toggleComplete(id: string) {
   const index = current.findIndex(t => t.id === id);
   if (index !== -1) {
     const updated = [...current];
-    updated[index] = { ...updated[index], completed: !updated[index].completed };
+    const newCompleted = !updated[index].completed;
+    updated[index] = { ...updated[index], completed: newCompleted };
     $tasks.set(updated);
+    addToast(newCompleted ? 'Task completed!' : 'Task marked incomplete', 'success');
   }
 }
 
@@ -105,9 +139,60 @@ export function toggleStar(id: string) {
   const index = current.findIndex(t => t.id === id);
   if (index !== -1) {
     const updated = [...current];
-    updated[index] = { ...updated[index], starred: !updated[index].starred };
+    const newStarred = !updated[index].starred;
+    updated[index] = { ...updated[index], starred: newStarred };
     $tasks.set(updated);
+    addToast(newStarred ? 'Task starred!' : 'Removed star', 'success');
   }
+}
+
+export function importTasks(imported: any[]) {
+  if (!Array.isArray(imported)) {
+    addToast('Invalid import format: expected array', 'error');
+    return false;
+  }
+  
+  const validated: Task[] = [];
+  for (const item of imported) {
+    if (typeof item === 'object' && item !== null && typeof item.title === 'string' && typeof item.startDate === 'string' && typeof item.dueDate === 'string') {
+      validated.push({
+        id: item.id || 'task-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+        title: item.title,
+        description: item.description || '',
+        startDate: item.startDate,
+        dueDate: item.dueDate,
+        category: ['work', 'personal', 'travel', 'shopping', 'health', 'finance'].includes(item.category) ? item.category : 'work',
+        priority: ['low', 'medium', 'high'].includes(item.priority) ? item.priority : 'medium',
+        completed: !!item.completed,
+        starred: !!item.starred,
+      });
+    }
+  }
+  
+  if (validated.length === 0) {
+    addToast('No valid tasks found in file', 'error');
+    return false;
+  }
+  
+  const currentTasks = $tasks.get();
+  const merged = [...currentTasks];
+  let newCount = 0;
+  let updateCount = 0;
+  
+  for (const t of validated) {
+    const idx = merged.findIndex(existing => existing.id === t.id);
+    if (idx !== -1) {
+      merged[idx] = t;
+      updateCount++;
+    } else {
+      merged.push(t);
+      newCount++;
+    }
+  }
+  
+  $tasks.set(merged);
+  addToast(`Imported ${newCount} new and ${updateCount} updated tasks`, 'success');
+  return true;
 }
 
 export function setFilter<K extends keyof Filters>(key: K, value: Filters[K]) {

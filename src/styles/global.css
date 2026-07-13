@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-primary: #ff385c;
   --color-primary-active: #e00b41;
@@ -17,6 +19,7 @@
   --color-surface-soft: #f7f7f7;
   --color-surface-strong: #f2f2f2;
   --color-on-primary: #ffffff;
+  --color-on-dark: #ffffff;
   
   --font-sans: 'Inter', 'Circular', -apple-system, system-ui, Roboto, 'Helvetica Neue', sans-serif;
   
@@ -78,11 +81,39 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Premium Dark Mode Colors Override */
+.dark {
+  --color-primary-disabled: #5e1624;
+  --color-ink: #f5f5f7;
+  --color-body: #e3e3e6;
+  --color-muted: #a1a1a6;
+  --color-muted-soft: #767680;
+  --color-hairline: #2c2c2e;
+  --color-hairline-soft: #222224;
+  --color-border-strong: #48484a;
+  --color-canvas: #121212;
+  --color-surface-soft: #1c1c1e;
+  --color-surface-strong: #2c2c2e;
+  --color-on-dark: #121212;
+}
+
 /* Single elevation shadow tier as defined in DESIGN.md */
 .shadow-airbnb {
   box-shadow: rgba(0, 0, 0, 0.02) 0px 0px 0px 1px, 
               rgba(0, 0, 0, 0.04) 0px 2px 6px 0px, 
               rgba(0, 0, 0, 0.1) 0px 4px 8px 0px;
+}
+
+.dark .shadow-airbnb {
+  box-shadow: rgba(255, 255, 255, 0.02) 0px 0px 0px 1px, 
+              rgba(0, 0, 0, 0.2) 0px 2px 6px 0px, 
+              rgba(0, 0, 0, 0.4) 0px 4px 8px 0px;
+}
+
+/* Globally align select options in dark and light modes */
+select option {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 /* Custom components using standard CSS/Utility declarations */

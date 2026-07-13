@@ -1,10 +1,86 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useStore } from '@nanostores/react';
-import { $filters, setFilter } from '../store/tasksStore';
+import { 
+  $filters, 
+  setFilter, 
+  resetFilters, 
+  addToast, 
+  $isPaletteOpen, 
+  setPaletteOpen 
+} from '../store/tasksStore';
 
 export default function TopNav() {
   const filters = useStore($filters);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  // Sync theme when custom event fires (e.g. from Command Palette)
+  useEffect(() => {
+    const handleThemeChange = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      setTheme(isDark ? 'dark' : 'light');
+    };
+    window.addEventListener('theme-changed', handleThemeChange);
+    return () => window.removeEventListener('theme-changed', handleThemeChange);
+  }, []);
+
+  // Detect theme on client-side mount
+  useEffect(() => {
+    const isDark = document.documentElement.classList.contains('dark');
+    setTheme(isDark ? 'dark' : 'light');
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(nextTheme);
+    localStorage.setItem('theme', nextTheme);
+    if (nextTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    window.dispatchEvent(new Event('theme-changed'));
+  };
+
+  // Keyboard shortcuts listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const activeEl = document.activeElement;
+      if (activeEl) {
+        const tag = activeEl.tagName.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || activeEl.hasAttribute('contenteditable')) {
+          if (e.key === 'Escape') {
+            (activeEl as HTMLElement).blur();
+          }
+          return;
+        }
+      }
+
+      if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        const input = document.getElementById('d-editor-title') || document.getElementById('m-editor-title');
+        if (input) {
+          input.focus();
+        }
+      } else if (e.key === '/') {
+        e.preventDefault();
+        const input = document.getElementById('desktop-search-input');
+        if (input) {
+          input.focus();
+        } else {
+          const btn = document.querySelector('button[aria-label="Open search filters"]') as HTMLButtonElement;
+          btn?.click();
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        resetFilters();
+        addToast('Cleared all active filters', 'info');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleTabClick = (status: 'all' | 'starred' | 'completed') => {
     setFilter('status', status);
@@ -92,6 +168,45 @@ export default function TopNav() {
           Tasknest your work
         </a>
 
+        {/* Command Palette Button */}
+        <button
+          onClick={() => setPaletteOpen(true)}
+          className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hairline hover:bg-surface-soft hover:shadow-airbnb transition-all duration-200 cursor-pointer text-ink font-sans text-xs focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none select-none font-semibold"
+          aria-label="Open Command Palette"
+        >
+          <svg width="14" height="14" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3.5" aria-hidden="true" className="shrink-0 text-muted">
+            <circle cx="14" cy="14" r="9" />
+            <line x1="21" y1="21" x2="29" y2="29" strokeLinecap="round" />
+          </svg>
+          <span>Search</span>
+          <kbd className="bg-surface-strong px-1.5 py-0.5 rounded-xs border border-hairline text-[9px] font-bold text-muted ml-0.5 select-none">⌘K</kbd>
+        </button>
+
+        {/* Dark Mode Toggle Button */}
+        <button
+          onClick={toggleTheme}
+          className="flex items-center justify-center w-10 h-10 rounded-full border border-hairline hover:bg-surface-soft hover:shadow-airbnb transition-all duration-200 cursor-pointer text-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {theme === 'dark' ? (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="animate-scale-up">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+          ) : (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="animate-scale-up">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          )}
+        </button>
+
         {/* User menu / Mobile Toggle button */}
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -157,6 +272,49 @@ export default function TopNav() {
           </div>
 
           <div className="mt-auto border-t border-hairline-soft pt-6 flex flex-col gap-4">
+            {/* Command Palette Row in Mobile Drawer */}
+            <div className="flex items-center justify-between py-2 border-b border-hairline-soft">
+              <span className="text-sm font-semibold text-ink">Command Search</span>
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setPaletteOpen(true);
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-hairline hover:bg-surface-soft cursor-pointer text-ink font-semibold text-xs focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
+                aria-label="Open Command Search"
+              >
+                <svg width="12" height="12" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3.5" aria-hidden="true" className="shrink-0 text-muted">
+                  <circle cx="14" cy="14" r="9" />
+                  <line x1="21" y1="21" x2="29" y2="29" strokeLinecap="round" />
+                </svg>
+                <span>Search</span>
+              </button>
+            </div>
+
+            {/* Theme Toggle row in Mobile Drawer */}
+            <div className="flex items-center justify-between py-2 border-b border-hairline-soft">
+              <span className="text-sm font-semibold text-ink">Dark Mode</span>
+              <button
+                onClick={toggleTheme}
+                className="flex items-center justify-center w-10 h-10 rounded-full border border-hairline hover:bg-surface-soft transition-colors cursor-pointer text-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {theme === 'dark' ? (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="animate-scale-up">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                  </svg>
+                ) : (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="animate-scale-up">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                )}
+              </button>
+            </div>
+
             <a
               href="https://github.com"
               target="_blank"

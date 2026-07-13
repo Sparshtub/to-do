@@ -225,8 +225,8 @@ export default function ReservationCard() {
           <button 
             type="button" 
             onClick={() => setPriority('low')}
-            className={`py-2 text-xs font-semibold border-r border-hairline hover:bg-surface-soft transition-colors cursor-pointer focus-visible:bg-surface-strong focus-visible:outline-none ${
-              priority === 'low' ? 'bg-ink text-on-dark' : 'text-muted bg-canvas'
+            className={`py-2 text-xs font-semibold border-r border-hairline transition-colors cursor-pointer focus-visible:bg-surface-strong focus-visible:outline-none ${
+              priority === 'low' ? 'bg-ink text-on-dark hover:opacity-90' : 'text-muted bg-canvas hover:bg-surface-soft'
             }`}
           >
             Low
@@ -234,8 +234,8 @@ export default function ReservationCard() {
           <button 
             type="button" 
             onClick={() => setPriority('medium')}
-            className={`py-2 text-xs font-semibold border-r border-hairline hover:bg-surface-soft transition-colors cursor-pointer focus-visible:bg-surface-strong focus-visible:outline-none ${
-              priority === 'medium' ? 'bg-ink text-on-dark' : 'text-muted bg-canvas'
+            className={`py-2 text-xs font-semibold border-r border-hairline transition-colors cursor-pointer focus-visible:bg-surface-strong focus-visible:outline-none ${
+              priority === 'medium' ? 'bg-ink text-on-dark hover:opacity-90' : 'text-muted bg-canvas hover:bg-surface-soft'
             }`}
           >
             Medium
@@ -243,8 +243,8 @@ export default function ReservationCard() {
           <button 
             type="button" 
             onClick={() => setPriority('high')}
-            className={`py-2 text-xs font-semibold hover:bg-surface-soft transition-colors cursor-pointer focus-visible:bg-surface-strong focus-visible:outline-none ${
-              priority === 'high' ? 'bg-ink text-on-dark' : 'text-muted bg-canvas'
+            className={`py-2 text-xs font-semibold transition-colors cursor-pointer focus-visible:bg-surface-strong focus-visible:outline-none ${
+              priority === 'high' ? 'bg-ink text-on-dark hover:opacity-90' : 'text-muted bg-canvas hover:bg-surface-soft'
             }`}
           >
             High

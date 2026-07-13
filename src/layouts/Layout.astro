@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Toaster from '../components/Toaster';
+import CommandPalette from '../components/CommandPalette';
 ---
 
 <!doctype html>
@@ -13,9 +15,26 @@ import '../styles/global.css';
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+		<script is:inline>
+			const getTheme = () => {
+				if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+					return localStorage.getItem('theme');
+				}
+				return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			};
+			
+			const theme = getTheme();
+			if (theme === 'dark') {
+				document.documentElement.classList.add('dark');
+			} else {
+				document.documentElement.classList.remove('dark');
+			}
+		</script>
 		<title>Tasknest – Todo App</title>
 	</head>
 	<body class="bg-canvas text-ink font-sans min-h-screen">
 		<slot />
+		<Toaster client:load />
+		<CommandPalette client:load />
 	</body>
 </html>
