@@ -7,6 +7,11 @@ export interface TaskCardProps {
   onToggleStar: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onTouchStart?: (e: React.TouchEvent) => void;
+  onTouchMove?: (e: React.TouchEvent) => void;
+  onTouchEnd?: (e: React.TouchEvent) => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }
 
 // Timezone-safe local date formatting helper
@@ -48,16 +53,38 @@ export default function TaskCard({
   onToggleComplete,
   onToggleStar,
   onEdit,
-  onDelete
+  onDelete,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd,
+  onMoveUp,
+  onMoveDown
 }: TaskCardProps) {
   const categoryData = categories.find(c => c.id === task.category);
   const gradientClass = categoryData?.gradient || 'from-surface-strong to-surface-soft';
   const cardIcon = categoryData?.cardIcon || null;
 
-  // Map priority colors matching the premium tokens in DESIGN.md
-  let dotColor = 'bg-muted';
-  if (task.priority === 'high') dotColor = 'bg-primary'; // Rausch
-  else if (task.priority === 'medium') dotColor = 'bg-plus'; // Plus Magenta
+  // Map priority colors and shapes matching the premium tokens in DESIGN.md
+  let priorityIcon = null;
+  if (task.priority === 'high') {
+    priorityIcon = (
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" className="text-primary shrink-0" aria-hidden="true">
+        <polyline points="18 15 12 9 6 15" />
+      </svg>
+    );
+  } else if (task.priority === 'medium') {
+    priorityIcon = (
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" className="text-amber-500 shrink-0" aria-hidden="true">
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+    );
+  } else {
+    priorityIcon = (
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" className="text-blue-500 shrink-0" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    );
+  }
 
   return (
     <div 
@@ -76,6 +103,9 @@ export default function TaskCard({
           className="absolute top-3 left-1/2 -translate-x-1/2 bg-canvas/90 hover:bg-canvas text-muted hover:text-ink w-8 h-8 rounded-full shadow-airbnb border border-hairline-soft flex items-center justify-center cursor-grab active:cursor-grabbing transition-all opacity-0 group-hover:opacity-100 focus-within:opacity-100 duration-200"
           title="Drag card to reorder"
           aria-hidden="true"
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <circle cx="9" cy="5" r="1.5" />
@@ -89,7 +119,7 @@ export default function TaskCard({
         
         {/* Floating Priority Badge */}
         <div className="absolute top-3 left-3 bg-canvas text-ink text-[11px] font-bold px-2.5 py-1 rounded-full shadow-airbnb border border-hairline-soft flex items-center gap-1.5 select-none">
-          <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} aria-hidden="true"></span>
+          {priorityIcon}
           <span>{task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}</span>
         </div>
         
@@ -222,6 +252,15 @@ export default function TaskCard({
               <line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
             <span className="font-sans">{formatDateInterval(task.startDate, task.dueDate)}</span>
+            {(() => {
+              const todayStr = new Date().toISOString().split('T')[0];
+              const isOverdue = !task.completed && task.dueDate < todayStr;
+              return isOverdue && (
+                <span className="ml-1.5 px-2 py-0.5 text-[9px] font-bold text-on-primary bg-primary rounded-full select-none uppercase tracking-wider animate-pulse shrink-0">
+                  Overdue
+                </span>
+              );
+            })()}
           </span>
           <span className="uppercase tracking-wider px-2 py-0.5 rounded-sm bg-surface-soft border border-hairline-soft text-[10px]">
             {task.category}
@@ -230,6 +269,36 @@ export default function TaskCard({
 
         {/* Actions Toolbar (Visible on hover/focus) */}
         <div className="mt-3 flex items-center gap-3 justify-end md:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200">
+          {onMoveUp && (
+            <>
+              <button 
+                onClick={(e) => {
+                  e.preventDefault();
+                  onMoveUp();
+                }}
+                className="text-xs font-bold text-ink hover:underline cursor-pointer focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none rounded-sm px-1 py-0.5"
+                title="Move up in order"
+              >
+                Up
+              </button>
+              <div className="w-1 h-1 rounded-full bg-hairline" aria-hidden="true"></div>
+            </>
+          )}
+          {onMoveDown && (
+            <>
+              <button 
+                onClick={(e) => {
+                  e.preventDefault();
+                  onMoveDown();
+                }}
+                className="text-xs font-bold text-ink hover:underline cursor-pointer focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none rounded-sm px-1 py-0.5"
+                title="Move down in order"
+              >
+                Down
+              </button>
+              <div className="w-1 h-1 rounded-full bg-hairline" aria-hidden="true"></div>
+            </>
+          )}
           <button 
             onClick={(e) => {
               e.preventDefault();

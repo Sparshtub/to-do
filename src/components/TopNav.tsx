@@ -12,6 +12,7 @@ export default function TopNav() {
   const filters = useStore($filters);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
 
   // Sync theme when custom event fires (e.g. from Command Palette)
   useEffect(() => {
@@ -43,11 +44,23 @@ export default function TopNav() {
 
   // Keyboard shortcuts listener
   useEffect(() => {
+    const isOverlayActive = () => {
+      const isPalette = document.querySelector('[role="dialog"]') || document.querySelector('.bg-black\\/45');
+      if (isPalette) return true;
+      if (isMobileMenuOpen) return true;
+      if (isShortcutsModalOpen) return true;
+      const bottomSheet = document.getElementById('mobile-bottom-sheet');
+      const searchOverlay = document.getElementById('mobile-search-overlay');
+      if (bottomSheet && !bottomSheet.classList.contains('translate-y-full')) return true;
+      if (searchOverlay && !searchOverlay.classList.contains('hidden')) return true;
+      return false;
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeEl = document.activeElement;
       if (activeEl) {
         const tag = activeEl.tagName.toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || activeEl.hasAttribute('contenteditable')) {
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || activeEl.hasAttribute('contenteditable')) {
           if (e.key === 'Escape') {
             (activeEl as HTMLElement).blur();
           }
@@ -70,7 +83,17 @@ export default function TopNav() {
           const btn = document.querySelector('button[aria-label="Open search filters"]') as HTMLButtonElement;
           btn?.click();
         }
+      } else if (e.key === '?') {
+        e.preventDefault();
+        setIsShortcutsModalOpen(prev => !prev);
       } else if (e.key === 'Escape') {
+        if (isShortcutsModalOpen) {
+          setIsShortcutsModalOpen(false);
+          return;
+        }
+        if (isOverlayActive()) {
+          return;
+        }
         e.preventDefault();
         resetFilters();
         addToast('Cleared all active filters', 'info');
@@ -79,7 +102,7 @@ export default function TopNav() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isMobileMenuOpen, isShortcutsModalOpen]);
 
   const handleTabClick = (status: 'all' | 'starred' | 'completed') => {
     setFilter('status', status);
@@ -261,6 +284,17 @@ export default function TopNav() {
               </button>
               <button
                 onClick={() => {
+                  setIsShortcutsModalOpen(true);
+                  setIsMobileMenuOpen(false);
+                }}
+                className="w-full text-left px-4 py-2.5 text-xs font-semibold text-ink hover:bg-surface-soft flex items-center justify-between cursor-pointer focus-visible:bg-surface-soft focus-visible:outline-none"
+                role="menuitem"
+              >
+                <span>Keyboard Shortcuts</span>
+                <kbd className="bg-surface-strong px-1.5 py-0.5 rounded-xs border border-hairline text-[9px] font-bold text-muted select-none">?</kbd>
+              </button>
+              <button
+                onClick={() => {
                   resetFilters();
                   setIsMobileMenuOpen(false);
                   addToast('Cleared all active filters', 'info');
@@ -392,6 +426,54 @@ export default function TopNav() {
             >
               Tasknest your work
             </a>
+          </div>
+        </div>
+      )}
+      {/* Keyboard Shortcuts Help Modal */}
+      {isShortcutsModalOpen && (
+        <div className="fixed inset-0 z-[9999] bg-scrim/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="absolute inset-0" onClick={() => setIsShortcutsModalOpen(false)}></div>
+          
+          <div className="relative bg-canvas border border-hairline max-w-md w-full rounded-md shadow-airbnb p-6 animate-scale-up z-50 text-ink select-none">
+            <div className="flex items-center justify-between border-b border-hairline pb-4 mb-4">
+              <h2 className="text-lg font-bold">Keyboard Shortcuts</h2>
+              <button
+                onClick={() => setIsShortcutsModalOpen(false)}
+                className="w-8 h-8 rounded-full border border-hairline hover:bg-surface-soft flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                aria-label="Close shortcuts help dialog"
+              >
+                <svg width="14" height="14" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                  <path d="M6 6l20 20M26 6L6 26" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="flex flex-col gap-4">
+              <div className="flex justify-between items-center text-sm font-semibold">
+                <span>Create New Task</span>
+                <kbd className="bg-surface-strong border border-hairline rounded-sm px-2.5 py-1 text-xs font-mono font-bold text-ink">N</kbd>
+              </div>
+              <div className="flex justify-between items-center text-sm font-semibold">
+                <span>Focus Search Input</span>
+                <kbd className="bg-surface-strong border border-hairline rounded-sm px-2.5 py-1 text-xs font-mono font-bold text-ink">/</kbd>
+              </div>
+              <div className="flex justify-between items-center text-sm font-semibold">
+                <span>Command Palette Search</span>
+                <kbd className="bg-surface-strong border border-hairline rounded-sm px-2.5 py-1 text-xs font-mono font-bold text-ink">⌘ K</kbd>
+              </div>
+              <div className="flex justify-between items-center text-sm font-semibold">
+                <span>Clear All Active Filters</span>
+                <kbd className="bg-surface-strong border border-hairline rounded-sm px-2.5 py-1 text-xs font-mono font-bold text-ink">Esc</kbd>
+              </div>
+              <div className="flex justify-between items-center text-sm font-semibold">
+                <span>Show Shortcuts Help</span>
+                <kbd className="bg-surface-strong border border-hairline rounded-sm px-2.5 py-1 text-xs font-mono font-bold text-ink">?</kbd>
+              </div>
+            </div>
+            
+            <div className="mt-6 text-center text-xs text-muted">
+              Press <kbd className="bg-surface-strong border border-hairline rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink">Esc</kbd> or click outside to close.
+            </div>
           </div>
         </div>
       )}

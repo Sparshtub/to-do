@@ -22,8 +22,6 @@ export default function CommandPalette() {
   const isPaletteOpen = useStore($isPaletteOpen);
   const tasks = useStore($tasks);
   
-  console.log('CommandPalette render: isPaletteOpen =', isPaletteOpen);
-  
   const [search, setSearch] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -164,9 +162,11 @@ export default function CommandPalette() {
       closePalette();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
+      if (combinedItems.length === 0) return;
       setSelectedIndex(prev => (prev + 1) % combinedItems.length);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
+      if (combinedItems.length === 0) return;
       setSelectedIndex(prev => (prev - 1 + combinedItems.length) % combinedItems.length);
     } else if (e.key === 'Enter') {
       e.preventDefault();

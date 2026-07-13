@@ -71,21 +71,27 @@ export default function SearchBar() {
       </button>
 
       {/* Desktop 3-Segment Search Pill (>=744px) */}
-      <div className="hidden md:flex w-full max-w-3xl h-16 bg-canvas border border-hairline rounded-full items-center shadow-sm hover:shadow-airbnb transition-all duration-200 pl-6 pr-2 py-2 gap-2 relative z-20">
+      <div className="hidden md:flex w-full max-w-3xl h-16 bg-canvas border border-hairline rounded-full items-center shadow-sm hover:shadow-airbnb transition-all duration-200 pl-6 pr-6 py-2 gap-2 relative z-20">
         
         {/* Segment 1: Title Keyword Search */}
-        <div className="flex-1 min-w-[120px] h-full flex flex-col justify-center text-left relative group">
-          <label htmlFor="desktop-search-input" className="text-[10px] font-bold text-ink uppercase tracking-wider select-none">
-            Search Tasks
-          </label>
-          <input
-            type="text"
-            id="desktop-search-input"
-            value={filters.searchQuery}
-            onChange={handleInputChange}
-            placeholder="Search by title…"
-            className="w-full bg-transparent border-none outline-none text-sm text-ink placeholder-muted font-medium pr-2 focus:ring-0 focus:outline-none p-0 mt-0.5"
-          />
+        <div className="flex-1 min-w-[120px] h-full flex items-center pl-1 gap-3 relative group">
+          <svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="4" className="text-muted shrink-0" aria-hidden="true">
+            <circle cx="14" cy="14" r="9" />
+            <line x1="21" y1="21" x2="29" y2="29" strokeLinecap="round" />
+          </svg>
+          <div className="flex-1 flex flex-col justify-center text-left">
+            <label htmlFor="desktop-search-input" className="text-[10px] font-bold text-ink uppercase tracking-wider select-none">
+              Search Tasks
+            </label>
+            <input
+              type="text"
+              id="desktop-search-input"
+              value={filters.searchQuery}
+              onChange={handleInputChange}
+              placeholder="Search by title…"
+              className="w-full bg-transparent border-none outline-none text-sm text-ink placeholder-muted font-medium pr-2 focus:ring-0 focus:outline-none p-0 mt-0.5"
+            />
+          </div>
           {/* Divider line */}
           <div className="absolute right-0 top-1/4 bottom-1/4 w-[1px] bg-hairline"></div>
         </div>
@@ -127,18 +133,6 @@ export default function SearchBar() {
             <option value="low">Low</option>
           </select>
         </div>
-
-        {/* Search Orb Button */}
-        <button
-          onClick={() => handleSearchSubmit()}
-          className="w-12 h-12 rounded-full bg-primary hover:bg-primary-active text-on-primary flex items-center justify-center transition-colors shadow-sm shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
-          aria-label="Apply search filters"
-        >
-          <svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="4" className="w-4.5 h-4.5" aria-hidden="true">
-            <circle cx="14" cy="14" r="9" />
-            <line x1="21" y1="21" x2="29" y2="29" strokeLinecap="round" />
-          </svg>
-        </button>
       </div>
 
       {/* Mobile Search Overlay Modal (<744px) */}

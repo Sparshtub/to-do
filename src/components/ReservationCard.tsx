@@ -373,7 +373,7 @@ export default function ReservationCard() {
         type="submit" 
         className="w-full bg-primary hover:bg-primary-active text-on-primary text-base font-bold py-3.5 px-4 rounded-sm transition-all duration-200 shadow-sm cursor-pointer mt-2 flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
       >
-        <span>{editingTask ? 'Save Changes' : 'Create Task'}</span>
+        <span>{editingTask ? 'Lock in Changes' : 'Commit & Create'}</span>
       </button>
 
       {/* Cancel Edit Button */}
@@ -417,15 +417,15 @@ export default function ReservationCard() {
         {/* Dynamic Calculator Breakdown */}
         <div className="w-full mt-6 border-t border-hairline pt-4 flex flex-col gap-3 text-sm text-body select-none">
           <div className="text-xs text-muted text-center italic">
-            "You won't be charged yet"
+            "Commitment is virtual; no real currency is involved (just for fun)"
           </div>
           <div className="flex justify-between items-center">
             <span className="underline cursor-help" title="Based on difficulty level">Effort fee</span>
-            <span className="font-sans font-medium">${baseEffortFee}</span>
+            <span className="font-sans font-medium">🪙{baseEffortFee}</span>
           </div>
           <div className="flex justify-between items-center">
             <span className="underline cursor-help" title="Urgent tasks incur a stress markup">Stress premium</span>
-            <span className="font-sans font-medium">${stressPremium}</span>
+            <span className="font-sans font-medium">🪙{stressPremium}</span>
           </div>
           <div className="flex justify-between items-center">
             <span className="underline cursor-help" title="Clean workspace cleaning cost">Workspace setup</span>
@@ -433,7 +433,7 @@ export default function ReservationCard() {
           </div>
           <div className="flex justify-between items-center border-t border-hairline-soft pt-3 font-bold text-ink text-base">
             <span>Total Commitment</span>
-            <span className="font-sans">${totalCost}</span>
+            <span className="font-sans">🪙{totalCost}</span>
           </div>
 
           {/* Export / Import Utilities */}
@@ -471,14 +471,14 @@ export default function ReservationCard() {
       {/* Mobile Sticky Bottom Bar (<744px) */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-canvas border-t border-hairline px-6 py-4 flex items-center justify-between shadow-[0_-4px_12px_rgba(0,0,0,0.06)] select-none">
         <div className="flex flex-col">
-          <span className="text-lg font-bold text-ink font-sans">${totalCost}</span>
+          <span className="text-lg font-bold text-ink font-sans">🪙{totalCost}</span>
           <span className="text-xs text-muted underline cursor-help">Total commitment</span>
         </div>
         <button
           onClick={() => setIsBottomSheetOpen(true)}
           className="bg-primary hover:bg-primary-active text-on-primary font-bold py-2.5 px-6 rounded-sm text-sm cursor-pointer focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
         >
-          {editingTask ? 'Edit Details' : 'Reserve'}
+          {editingTask ? 'Edit Details' : 'Commit'}
         </button>
       </div>
 
@@ -519,15 +519,15 @@ export default function ReservationCard() {
             <div className="w-full mt-4 border-t border-hairline pt-3 flex flex-col gap-2 text-xs text-body select-none">
               <div className="flex justify-between items-center">
                 <span className="underline">Effort fee</span>
-                <span className="font-sans font-medium">${baseEffortFee}</span>
+                <span className="font-sans font-medium">🪙{baseEffortFee}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="underline">Stress premium</span>
-                <span className="font-sans font-medium">${stressPremium}</span>
+                <span className="font-sans font-medium">🪙{stressPremium}</span>
               </div>
               <div className="flex justify-between items-center font-bold text-ink text-sm border-t border-hairline-soft pt-2">
                 <span>Total Commitment</span>
-                <span className="font-sans">${totalCost}</span>
+                <span className="font-sans">🪙{totalCost}</span>
               </div>
             </div>
           </div>
