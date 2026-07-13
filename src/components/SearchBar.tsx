@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useStore } from '@nanostores/react';
 import { $filters, setFilter } from '../store/tasksStore';
 
@@ -10,6 +10,13 @@ export default function SearchBar() {
   const [localQuery, setLocalQuery] = useState(filters.searchQuery);
   const [localStatus, setLocalStatus] = useState(filters.status);
   const [localPriority, setLocalPriority] = useState(filters.priority);
+
+  // Sync local search filters state with global store filters
+  useEffect(() => {
+    setLocalQuery(filters.searchQuery);
+    setLocalStatus(filters.status);
+    setLocalPriority(filters.priority);
+  }, [filters]);
 
   const handleSearchSubmit = (e?: FormEvent) => {
     if (e) e.preventDefault();

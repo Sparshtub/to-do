@@ -22,6 +22,8 @@ export default function CommandPalette() {
   const isPaletteOpen = useStore($isPaletteOpen);
   const tasks = useStore($tasks);
   
+  console.log('CommandPalette render: isPaletteOpen =', isPaletteOpen);
+  
   const [search, setSearch] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);

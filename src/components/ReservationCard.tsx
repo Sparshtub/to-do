@@ -4,7 +4,10 @@ import {
   $editingTask, 
   addTask, 
   updateTask, 
-  cancelEditing
+  cancelEditing,
+  importTasks,
+  addToast,
+  $tasks
 } from '../store/tasksStore';
 
 export default function ReservationCard() {
@@ -125,6 +128,43 @@ export default function ReservationCard() {
       resetForm();
     }
     setIsBottomSheetOpen(false);
+  };
+
+  const handleExport = () => {
+    try {
+      const dataStr = JSON.stringify($tasks.get(), null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `tasknest-export-${new Date().toISOString().split('T')[0]}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      addToast('Tasks exported successfully!', 'success');
+    } catch (e) {
+      addToast('Export failed', 'error');
+    }
+  };
+
+  const handleImport = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = (e: any) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target?.result as string);
+          importTasks(parsed);
+        } catch (err) {
+          addToast('Failed to parse JSON file', 'error');
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
   };
 
   const renderForm = (isMobileStyle = false) => (
@@ -318,6 +358,36 @@ export default function ReservationCard() {
           <div className="flex justify-between items-center border-t border-hairline-soft pt-3 font-bold text-ink text-base">
             <span>Total Commitment</span>
             <span className="font-sans">${totalCost}</span>
+          </div>
+
+          {/* Export / Import Utilities */}
+          <div className="w-full mt-4 pt-3 border-t border-hairline-soft flex items-center justify-between text-xs font-semibold select-none gap-4">
+            <button
+              onClick={handleExport}
+              type="button"
+              className="flex items-center gap-1.5 text-muted hover:text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink px-2 py-1.5 rounded-sm border border-hairline hover:bg-surface-soft transition-colors w-1/2 justify-center"
+              title="Export tasks as a JSON file"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" className="shrink-0">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Export JSON</span>
+            </button>
+            <button
+              onClick={handleImport}
+              type="button"
+              className="flex items-center gap-1.5 text-muted hover:text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink px-2 py-1.5 rounded-sm border border-hairline hover:bg-surface-soft transition-colors w-1/2 justify-center"
+              title="Import tasks from a JSON file"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" className="shrink-0">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Import JSON</span>
+            </button>
           </div>
         </div>
       </div>

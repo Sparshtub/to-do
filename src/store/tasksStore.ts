@@ -46,7 +46,7 @@ if (typeof window !== 'undefined') {
 
 // Toast Actions
 export function addToast(message: string, type: 'success' | 'error' | 'info' = 'success') {
-  const id = 'toast-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+  const id = 'toast-' + Date.now() + '-' + Math.random().toString(36).slice(2, 11);
   const newToast: Toast = { id, message, type };
   $toasts.set([...$toasts.get(), newToast]);
   setTimeout(() => {
@@ -156,7 +156,7 @@ export function importTasks(imported: any[]) {
   for (const item of imported) {
     if (typeof item === 'object' && item !== null && typeof item.title === 'string' && typeof item.startDate === 'string' && typeof item.dueDate === 'string') {
       validated.push({
-        id: item.id || 'task-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+        id: item.id || 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
         title: item.title,
         description: item.description || '',
         startDate: item.startDate,

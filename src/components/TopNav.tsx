@@ -5,7 +5,6 @@ import {
   setFilter, 
   resetFilters, 
   addToast, 
-  $isPaletteOpen, 
   setPaletteOpen 
 } from '../store/tasksStore';
 
@@ -170,7 +169,10 @@ export default function TopNav() {
 
         {/* Command Palette Button */}
         <button
-          onClick={() => setPaletteOpen(true)}
+          onClick={() => {
+            console.log('Header Search Button Clicked!');
+            setPaletteOpen(true);
+          }}
           className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hairline hover:bg-surface-soft hover:shadow-airbnb transition-all duration-200 cursor-pointer text-ink font-sans text-xs focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none select-none font-semibold"
           aria-label="Open Command Palette"
         >
@@ -208,25 +210,92 @@ export default function TopNav() {
         </button>
 
         {/* User menu / Mobile Toggle button */}
-        <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="flex items-center gap-3 border border-hairline rounded-full p-1.5 pl-3 hover:shadow-airbnb transition-shadow cursor-pointer bg-canvas focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
-          aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={isMobileMenuOpen}
-        >
-          <svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-            {isMobileMenuOpen ? (
-              <path d="M6 6l20 20M26 6L6 26" />
-            ) : (
-              <path d="M4 8h24M4 16h24M4 24h24" />
-            )}
-          </svg>
-          <div className="w-8 h-8 rounded-full bg-surface-strong text-muted flex items-center justify-center font-bold text-sm border border-hairline overflow-hidden">
-            <svg viewBox="0 0 32 32" fill="currentColor" className="w-full h-full text-muted pt-1" aria-hidden="true">
-              <path d="M16 8a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm-9 15c0-4 4-5 9-5s9 1 9 5v1H7v-1z" />
+        <div className="relative">
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="flex items-center gap-3 border border-hairline rounded-full p-1.5 pl-3 hover:shadow-airbnb transition-shadow cursor-pointer bg-canvas focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMobileMenuOpen}
+          >
+            <svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+              {isMobileMenuOpen ? (
+                <path d="M6 6l20 20M26 6L6 26" />
+              ) : (
+                <path d="M4 8h24M4 16h24M4 24h24" />
+              )}
             </svg>
-          </div>
-        </button>
+            <div className="w-8 h-8 rounded-full bg-surface-strong text-muted flex items-center justify-center font-bold text-sm border border-hairline overflow-hidden">
+              <svg viewBox="0 0 32 32" fill="currentColor" className="w-full h-full text-muted pt-1" aria-hidden="true">
+                <path d="M16 8a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm-9 15c0-4 4-5 9-5s9 1 9 5v1H7v-1z" />
+              </svg>
+            </div>
+          </button>
+
+          {/* Desktop User Menu Dropdown */}
+          {isMobileMenuOpen && (
+            <div 
+              className="hidden md:block absolute right-0 top-11 mt-2 w-56 bg-canvas border border-hairline rounded-md shadow-airbnb py-2 z-50 animate-scale-up"
+              role="menu"
+            >
+              <button
+                onClick={() => {
+                  setPaletteOpen(true);
+                  setIsMobileMenuOpen(false);
+                }}
+                className="w-full text-left px-4 py-2.5 text-xs font-semibold text-ink hover:bg-surface-soft flex items-center justify-between cursor-pointer focus-visible:bg-surface-soft focus-visible:outline-none"
+                role="menuitem"
+              >
+                <span>Command Search</span>
+                <kbd className="bg-surface-strong px-1.5 py-0.5 rounded-xs border border-hairline text-[9px] font-bold text-muted select-none">⌘K</kbd>
+              </button>
+              <button
+                onClick={() => {
+                  toggleTheme();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="w-full text-left px-4 py-2.5 text-xs font-semibold text-ink hover:bg-surface-soft flex items-center justify-between cursor-pointer focus-visible:bg-surface-soft focus-visible:outline-none"
+                role="menuitem"
+              >
+                <span>Toggle Dark Mode</span>
+                <span className="text-[10px] text-muted-soft">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+              <button
+                onClick={() => {
+                  resetFilters();
+                  setIsMobileMenuOpen(false);
+                  addToast('Cleared all active filters', 'info');
+                }}
+                className="w-full text-left px-4 py-2.5 text-xs font-semibold text-ink hover:bg-surface-soft cursor-pointer focus-visible:bg-surface-soft focus-visible:outline-none"
+                role="menuitem"
+              >
+                Clear All Filters
+              </button>
+              <div className="border-t border-hairline my-1" aria-hidden="true"></div>
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  const btn = document.querySelector('button[title="Export tasks as a JSON file"]') as HTMLButtonElement;
+                  btn?.click();
+                }}
+                className="w-full text-left px-4 py-2.5 text-xs font-semibold text-ink hover:bg-surface-soft cursor-pointer focus-visible:bg-surface-soft focus-visible:outline-none"
+                role="menuitem"
+              >
+                Export JSON Data
+              </button>
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  const btn = document.querySelector('button[title="Import tasks from a JSON file"]') as HTMLButtonElement;
+                  btn?.click();
+                }}
+                className="w-full text-left px-4 py-2.5 text-xs font-semibold text-ink hover:bg-surface-soft cursor-pointer focus-visible:bg-surface-soft focus-visible:outline-none"
+                role="menuitem"
+              >
+                Import JSON Data
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Mobile Drawer Overlay / Bottom Sheet */}
