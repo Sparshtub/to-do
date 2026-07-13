@@ -7,6 +7,8 @@ import SearchBar from '../components/SearchBar';
 import StatsCard from '../components/StatsCard';
 import TaskList from '../components/TaskList';
 import ReservationCard from '../components/ReservationCard';
+import Toaster from '../components/Toaster';
+import CommandPalette from '../components/CommandPalette';
 
 // Fetch initial tasks from Astro Content Collections
 const initialTasksRaw = await getCollection('tasks');
@@ -47,4 +49,6 @@ const initialTasks = initialTasksRaw.map(entry => entry.data);
       </div>
     </main>
   </div>
+  <Toaster client:load />
+  <CommandPalette client:load />
 </Layout>
